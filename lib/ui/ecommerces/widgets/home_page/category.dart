@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import '../../../../../data/ecommerce.dart';
+import '../../../../../models/ecommerce.dart';
 import '../../../screens/categoryDetail_screen.dart';
 
 class CategoryCard extends StatelessWidget {
-  final MockCategory category;
+  final Category category;
 
   const CategoryCard({super.key, required this.category});
 
@@ -31,7 +32,7 @@ class CategoryCard extends StatelessWidget {
                 radius: 16,
                 backgroundColor: category.color.withOpacity(0.4),
                 child: Image.asset(
-                  category.image,
+                  category.iconUrl,
                   width: 22,
                   height: 22,
                   fit: BoxFit.contain,

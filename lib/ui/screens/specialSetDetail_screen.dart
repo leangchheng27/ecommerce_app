@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
 import '../../data/ecommerce.dart';
+import '../../data/repositories/cart_json_repository.dart';
 
 // Special Set Detail Screen (Shows detail of one special set)
 class SpecialSetDetailScreen extends StatefulWidget {
   final dynamic set;
-  final int selectedSetId;
 
   const SpecialSetDetailScreen({
     super.key,
     required this.set,
-    required this.selectedSetId,
   });
 
   @override
@@ -138,11 +137,14 @@ class _SpecialSetDetailScreenState extends State<SpecialSetDetailScreen> {
                     itemCount: widget.set.productIds.length,
                     itemBuilder: (context, index) {
                       final productId = widget.set.productIds[index];
-                      final product = mockProducts.firstWhere(
-                        (p) => p.id == productId,
-                        orElse: () => mockProducts.first,
-                      );
-                      return Container(
+                      
+                      // Find product by ID, skip if not found
+                      try {
+                        final product = mockProducts.firstWhere(
+                          (p) => p.id == productId,
+                        );
+                        
+                        return Container(
                         margin: const EdgeInsets.only(bottom: 12),
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
@@ -196,6 +198,10 @@ class _SpecialSetDetailScreenState extends State<SpecialSetDetailScreen> {
                           ],
                         ),
                       );
+                      } catch (e) {
+                        // Product ID not found, skip this item
+                        return const SizedBox.shrink();
+                      }
                     },
                   ),
                 ],
@@ -296,7 +302,7 @@ class _SpecialSetDetailScreenState extends State<SpecialSetDetailScreen> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      onPressed: () {
+                      onPressed: () async {
                         // Add the special set to cart
                         bool exists = cartSpecialSets.any((item) => item['id'] == widget.set.id);
                         
@@ -312,6 +318,9 @@ class _SpecialSetDetailScreenState extends State<SpecialSetDetailScreen> {
                             'quantity': _quantity,
                           });
                         }
+                        
+                        // Save cart to file
+                        await CartJsonRepository.saveCartToFile();
                         
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(

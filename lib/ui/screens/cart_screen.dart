@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
+import 'package:uuid/uuid.dart';
 import '../../data/ecommerce.dart';
 import '../../models/ecommerce.dart';
+import '../../data/repositories/cart_json_repository.dart';
+import '../../data/repositories/order_json_repository.dart';
 import 'order_screen.dart';
 
 class MyCart extends StatefulWidget {
@@ -26,7 +29,7 @@ class _MyCartState extends State<MyCart> {
     return total;
   }
 
-  void _placeOrder() {
+  Future<void> _placeOrder() async {
     if (cartItems.isEmpty && cartSpecialSets.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Cart is empty')),
@@ -36,13 +39,14 @@ class _MyCartState extends State<MyCart> {
 
     // Create CartItem list from cart data
     List<CartItem> orderItems = [];
+    const uuid = Uuid();
     
     // Add individual products
     for (var product in cartItems) {
       int qty = cartQuantities[product.id] ?? 1;
       orderItems.add(
         CartItem(
-          id: product.id,
+          id: uuid.v4(),
           product: product,
           quantity: qty,
           totalPrice: product.price * qty,
@@ -62,7 +66,7 @@ class _MyCartState extends State<MyCart> {
         
         orderItems.add(
           CartItem(
-            id: product.id,
+            id: uuid.v4(),
             product: product,
             quantity: 1, // Each product in set has quantity 1
             totalPrice: product.price * setItem['quantity'], // But totalPrice reflects set quantity
@@ -75,7 +79,7 @@ class _MyCartState extends State<MyCart> {
 
     // Create Order
     final newOrder = Order(
-      id: 'ORD${mockOrders.length + 1}',
+      id: uuid.v4(),
       items: orderItems,
       totalAmount: calculateTotal(),
       orderDate: DateTime.now(),
@@ -83,11 +87,17 @@ class _MyCartState extends State<MyCart> {
 
     // Add to mockOrders
     mockOrders.add(newOrder);
+    
+    // Save orders to file
+    await OrderJsonRepository.saveOrdersToFile();
 
     // Clear cart
     cartItems.clear();
     cartQuantities.clear();
     cartSpecialSets.clear();
+    
+    // Clear cart file
+    await CartJsonRepository.clearCartFile();
 
     // Show success message
     ScaffoldMessenger.of(context).showSnackBar(
@@ -168,10 +178,11 @@ class _MyCartState extends State<MyCart> {
                             motion: const ScrollMotion(),
                             children: [
                               SlidableAction(
-                                onPressed: (context) {
+                                onPressed: (context) async {
                                   setState(() {
                                     cartSpecialSets.removeAt(index);
                                   });
+                                  await CartJsonRepository.saveCartToFile();
                                 },
                                 backgroundColor: Colors.red,
                                 foregroundColor: Colors.white,
@@ -250,21 +261,23 @@ class _MyCartState extends State<MyCart> {
                                           const Spacer(),
                                           IconButton(
                                             icon: const Icon(Icons.remove),
-                                            onPressed: () {
+                                            onPressed: () async {
                                               setState(() {
                                                 if (setItem['quantity'] > 1) {
                                                   setItem['quantity']--;
                                                 }
                                               });
+                                              await CartJsonRepository.saveCartToFile();
                                             },
                                           ),
                                           Text('${setItem['quantity']}'),
                                           IconButton(
                                             icon: const Icon(Icons.add),
-                                            onPressed: () {
+                                            onPressed: () async {
                                               setState(() {
                                                 setItem['quantity']++;
                                               });
+                                              await CartJsonRepository.saveCartToFile();
                                             },
                                           ),
                                         ],
@@ -288,11 +301,12 @@ class _MyCartState extends State<MyCart> {
                           motion: const ScrollMotion(),
                           children: [
                             SlidableAction(
-                              onPressed: (context) {
+                              onPressed: (context) async {
                                 setState(() {
                                   cartItems.removeAt(productIndex);
                                   cartQuantities.remove(product.id);
                                 });
+                                await CartJsonRepository.saveCartToFile();
                               },
                               backgroundColor: Colors.red,
                               foregroundColor: Colors.white,
@@ -353,7 +367,7 @@ class _MyCartState extends State<MyCart> {
                                               fontSize: 12,
                                             ),
                                           ),
-                                        ],
+                                        ]
                                       ),
                                       const SizedBox(height: 8),
                                       Row(
@@ -369,21 +383,23 @@ class _MyCartState extends State<MyCart> {
                                           const Spacer(),
                                           IconButton(
                                             icon: const Icon(Icons.remove),
-                                            onPressed: () {
+                                            onPressed: () async {
                                               setState(() {
                                                 if ((cartQuantities[product.id] ?? 1) > 1) {
                                                   cartQuantities[product.id] = (cartQuantities[product.id] ?? 1) - 1;
                                                 }
                                               });
+                                              await CartJsonRepository.saveCartToFile();
                                             },
                                           ),
                                           Text('${cartQuantities[product.id] ?? 1}'),
                                           IconButton(
                                             icon: const Icon(Icons.add),
-                                            onPressed: () {
+                                            onPressed: () async {
                                               setState(() {
                                                 cartQuantities[product.id] = (cartQuantities[product.id] ?? 1) + 1;
                                               });
+                                              await CartJsonRepository.saveCartToFile();
                                             },
                                           ),
                                         ],

@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 
 class Header extends StatelessWidget {
-  final VoidCallback? onMenuPressed;
   final VoidCallback? onCartPressed;
   final VoidCallback? onOrderPressed;
 
   const Header({
     super.key,
-    this.onMenuPressed,
     this.onCartPressed,
     this.onOrderPressed,
   });

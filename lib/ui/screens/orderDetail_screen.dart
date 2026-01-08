@@ -22,7 +22,7 @@ class OrderDetailScreen extends StatelessWidget {
     for (var item in order.items) {
       subtotal += item.totalPrice;
     }
-    double discount = subtotal * 0.05; // 5% discount
+    double discount = subtotal > 100 ? subtotal * 0.05 : 0; // 5% discount if subtotal > $100
     double total = subtotal - discount;
 
     return Scaffold(
@@ -236,7 +236,7 @@ class OrderDetailScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Discount (5%)',
+                    discount > 0 ? 'Discount (5%)' : 'Discount',
                     style: TextStyle(
                       fontSize: 13,
                       color: Colors.grey[600],

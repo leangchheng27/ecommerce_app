@@ -64,7 +64,6 @@ class SpecialSetList extends StatelessWidget {
                   MaterialPageRoute(
                     builder: (context) => SpecialSetDetailScreen(
                       set: set,
-                      selectedSetId: index,
                     ),
                   ),
                 );

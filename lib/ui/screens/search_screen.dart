@@ -14,25 +14,25 @@ class SearchBox extends StatefulWidget {
 
 class _SearchBoxState extends State<SearchBox> {
   final _searchingTextController = TextEditingController();
-  late List<Product> _filterList = [];
-  late List<Product> _suggestedList = [];
+  List<Product> _filterList = [];
 
-  void _updateSuggestedProducts() {
-    _suggestedList = [];
-    if (_searchingTextController.text.isEmpty) {
-      _suggestedList = mockProducts;
-    } else {
-      for (int i = 0; i < mockProducts.length; i++) {
-        if (mockProducts[i].name.toLowerCase().contains(
-              _searchingTextController.text.toLowerCase(),
-            ) ||
-            mockProducts[i].description.toLowerCase().contains(
-              _searchingTextController.text.toLowerCase(),
-            )) {
-          _suggestedList.add(mockProducts[i]);
-        }
+  @override
+  void initState() {
+    super.initState();
+    _filterList = mockProducts; // Show all products initially
+  }
+
+  void _filterProducts(String query) {
+    setState(() {
+      if (query.isEmpty) {
+        _filterList = mockProducts;
+      } else {
+        _filterList = mockProducts.where((product) {
+          return product.name.toLowerCase().contains(query.toLowerCase()) ||
+                 product.description.toLowerCase().contains(query.toLowerCase());
+        }).toList();
       }
-    }
+    });
   }
 
   @override
@@ -52,21 +52,7 @@ class _SearchBoxState extends State<SearchBox> {
             // Search TextField
             TextField(
               controller: _searchingTextController,
-              onChanged: (value) {
-                _filterList = [];
-                setState(() {
-                  for (int i = 0; i < mockProducts.length; i++) {
-                    if (mockProducts[i].name.toLowerCase().startsWith(
-                      value.toLowerCase(),
-                    ) || mockProducts[i].description.toLowerCase().contains(
-                      value.toLowerCase(),
-                    )) {
-                      _filterList.add(mockProducts[i]);
-                    }
-                  }
-                  _updateSuggestedProducts();
-                });
-              },
+              onChanged: _filterProducts,
               decoration: InputDecoration(
                 hintText: 'Search',
                 prefixIcon: const Icon(Icons.search),
@@ -80,18 +66,21 @@ class _SearchBoxState extends State<SearchBox> {
               ),
             ),
             const SizedBox(height: 8),
-            // Search Results
+            // Results
             _searchingTextController.text.isEmpty
-                ? const Center(child: Text('Start typing to search'))
+                ? const SizedBox.shrink()
                 : _filterList.isEmpty
                     ? Center(
-                        child: Text(
-                          'No results found for "${_searchingTextController.text}"',
+                        child: Padding(
+                          padding: const EdgeInsets.all(16.0),
+                          child: Text(
+                            'No results found for "${_searchingTextController.text}"',
+                          ),
                         ),
                       )
                     : ListView.builder(
                         shrinkWrap: true,
-                        physics: NeverScrollableScrollPhysics(),
+                        physics: const NeverScrollableScrollPhysics(),
                         itemCount: _filterList.length,
                         itemBuilder: (ctx, index) {
                           final product = _filterList[index];
@@ -124,11 +113,11 @@ class _SearchBoxState extends State<SearchBox> {
                         },
                       ),
             const SizedBox(height: 16),
-            // Suggested Products Section
-            Align(
+            // All Products Section
+            const Align(
               alignment: Alignment.centerLeft,
               child: Text(
-                'Suggested Products',
+                'All Products',
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
               ),
             ),
@@ -137,11 +126,11 @@ class _SearchBoxState extends State<SearchBox> {
 
             ListView.separated(
               shrinkWrap: true,
-              physics: NeverScrollableScrollPhysics(),
-              itemCount: _suggestedList.length,
-              separatorBuilder: (context, index) => Divider(),
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: _filterList.length,
+              separatorBuilder: (context, index) => const Divider(),
               itemBuilder: (context, index) {
-                final product = _suggestedList[index];
+                final product = _filterList[index];
                 return ListTile(
                   leading: ClipRRect(
                     borderRadius: BorderRadius.circular(12),

@@ -1,4 +1,5 @@
 import 'dart:collection';
+import 'package:flutter/material.dart';
 
 enum ProductCategory {
   pizzas('Pizzas'),
@@ -14,14 +15,15 @@ enum ProductCategory {
 }
 
 enum UICategory {
-  all('All'),
-  drinks('Drinks'),
-  fastFood('Fast Food'),
-  desserts('Desserts'),
-  chineseFood('Chinese Food');
+  all('All', const Color(0xFF2196F3)),
+  drinks('Drinks', const Color(0xFF2196F3)),
+  fastFood('Fast Food', const Color(0xFFF44336)),
+  desserts('Desserts', const Color(0xFFE91E63)),
+  chineseFood('Chinese Food', const Color(0xFFFF5722));
   
   final String displayName;
-  const UICategory(this.displayName);
+  final Color color;
+  const UICategory(this.displayName, this.color);
 }
 
 
@@ -33,18 +35,28 @@ class Product {
   final String imageUrl;
   final ProductCategory category;
   final int rating;
-  final bool isFavorite;
+  final String preparationTime;
 
-  Product({required this.id, required this.name, required this.price, required this.description, required this.imageUrl, required this.category, required this.rating, required this.isFavorite });
+  Product({
+    required this.id,
+    required this.name,
+    required this.price,
+    required this.description,
+    required this.imageUrl,
+    required this.category,
+    required this.rating,
+    required this.preparationTime,
+  });
 }
 
 class Category {
   final String id;
   final String name;
   final String iconUrl;
+  final Color color;
   final UnmodifiableListView<Product> products;  //With UnmodifiableListView, the list is truly immutable — preventing accidental/intentional data mutations
 
-  Category({required this.id, required this.name, required this.iconUrl, required this.products});
+  Category({required this.id, required this.name, required this.iconUrl, required this.color, required this.products});
 }
 
 class CartItem {

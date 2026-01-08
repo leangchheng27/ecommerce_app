@@ -109,7 +109,6 @@ class _CategoryDetailState extends State<CategoryDetail> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Column(),
                       ClipRRect(
                         borderRadius: BorderRadius.circular(25),
                         child: Container(

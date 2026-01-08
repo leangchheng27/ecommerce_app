@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../data/ecommerce.dart';
 import '../../models/ecommerce.dart';
+import '../../data/repositories/cart_json_repository.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   final Product product;
@@ -21,10 +22,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            // Product Image with overlay AppBar
             Stack(
               children: [
-                // Product Image
                 Container(
                   width: double.infinity,
                   height: 300,
@@ -56,7 +55,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Product Name
                   Text(
                     widget.product.name,
                     style: const TextStyle(
@@ -66,7 +64,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   ),
                   const SizedBox(height: 8),
 
-                  // Rating
                   Row(
                     children: [
                       const Icon(Icons.star, color: Colors.orange, size: 18),
@@ -75,23 +72,16 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         '${widget.product.rating}',
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Rose Gardien',
-                        style: TextStyle(color: Colors.grey[600], fontSize: 12),
-                      ),
                     ],
                   ),
                   const SizedBox(height: 16),
 
-                  // Description
                   Text(
                     widget.product.description,
                     style: TextStyle(color: Colors.grey[700], fontSize: 14),
                   ),
                   const SizedBox(height: 24),
 
-                  // Preparation Time Section
                   Container(
                     decoration: BoxDecoration(
                       color: Colors.blue[50],
@@ -115,7 +105,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              '15-20 minutes',
+                              widget.product.preparationTime, // widget is an instance of the productdetailscreen
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
@@ -129,7 +119,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   ),
                   const SizedBox(height: 30),
 
-                  // Price and Quantity
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -204,7 +193,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      onPressed: () {
+                      onPressed: () async {
                         // Add to cart logic
                         bool exists = cartItems.any((p) => p.id == widget.product.id);
                         if (exists) {
@@ -216,6 +205,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           cartItems.add(widget.product);
                           cartQuantities[widget.product.id] = _quantity;
                         }
+                        
+                        // Save cart to file
+                        await CartJsonRepository.saveCartToFile();
+                        
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(
@@ -246,16 +239,21 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  SizedBox(
-                    height: 160,
-                    child: ListView.builder(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: mockProducts.length > 5 ? 5 : mockProducts.length,
-                      itemBuilder: (context, index) {
-                        final relatedProduct = mockProducts[index];
-                        if (relatedProduct.id == widget.product.id) {
-                          return const SizedBox.shrink();
-                        }
+                  Builder(
+                    builder: (context) {
+                      // Filter products from same category, excluding current product
+                      final relatedProducts = mockProducts
+                          .where((p) => p.category == widget.product.category && p.id != widget.product.id)
+                          .take(5)
+                          .toList();
+                      
+                      return SizedBox(
+                        height: 160,
+                        child: ListView.builder(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: relatedProducts.length,
+                          itemBuilder: (context, index) {
+                            final relatedProduct = relatedProducts[index];
                         return Padding(
                           padding: const EdgeInsets.only(right: 12),
                           child: GestureDetector(
@@ -328,6 +326,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         );
                       },
                     ),
+                      );
+                    },
                   ),
                   const SizedBox(height: 24),
                 ],
