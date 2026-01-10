@@ -3,19 +3,20 @@ import 'search_screen.dart';
 import 'productDetail_screen.dart';
 import '../../data/ecommerce.dart';
 import '../../models/ecommerce.dart';
+import '../../data/repositories/cart_json_repository.dart';
 
-/// Product filtering utility - Maps UICategory selections to filtered product lists
-List<Product> getProductsByCategory(UICategory category) {
+/// Product filtering utility - Maps CategoryType selections to filtered product lists
+List<Product> getProductsByCategory(CategoryType category) {
   switch (category) {
-    case UICategory.all:
+    case CategoryType.all:
       return mockProducts;
-    case UICategory.drinks:
+    case CategoryType.drinks:
       return mockProducts.where((p) => p.category == ProductCategory.drinks).toList();
-    case UICategory.fastFood:
+    case CategoryType.fastFood:
       return mockProducts.where((p) => p.category == ProductCategory.pizzas || p.category == ProductCategory.burgers || p.category == ProductCategory.steaks || p.category == ProductCategory.sandwiches).toList();
-    case UICategory.desserts:
+    case CategoryType.desserts:
       return mockProducts.where((p) => p.category == ProductCategory.desserts).toList();
-    case UICategory.chineseFood:
+    case CategoryType.chineseFood:
       return mockProducts.where((p) => p.category == ProductCategory.chinese).toList();
   }
 }
@@ -30,14 +31,14 @@ class CategoryDetail extends StatefulWidget {
 }
 
 class _CategoryDetailState extends State<CategoryDetail> {
-  late UICategory _selectedCategory;
+  late CategoryType _selectedCategory;
   
   @override
   void initState() {
     super.initState();
     _selectedCategory = widget.initialCategory != null
-        ? UICategory.values.firstWhere((e) => e.displayName == widget.initialCategory)
-        : UICategory.all;
+        ? CategoryType.values.firstWhere((e) => e.displayName == widget.initialCategory)
+        : CategoryType.all;
   }
 
   @override
@@ -49,9 +50,9 @@ class _CategoryDetailState extends State<CategoryDetail> {
       appBar: AppBar(
         backgroundColor: Colors.white,
         centerTitle: false,
-        title: DropdownButton<UICategory>(
+        title: DropdownButton<CategoryType>(
           value: _selectedCategory,
-          items: UICategory.values.map((category) => 
+          items: CategoryType.values.map((category) => 
             DropdownMenuItem(value: category, child: Text(category.displayName)),
           ).toList(),
           onChanged: (value) {
@@ -161,7 +162,7 @@ class _CategoryDetailState extends State<CategoryDetail> {
                             shape: BoxShape.circle,
                           ),
                           child: IconButton(
-                            onPressed: () {
+                            onPressed: () async {
                               setState(() {
                                 // Check if product already in cart
                                 bool exists = cartItems.any((p) => p.id == product.id);
@@ -186,6 +187,8 @@ class _CategoryDetailState extends State<CategoryDetail> {
                                   );
                                 }
                               });
+                              // Save cart to file
+                              await CartJsonRepository.saveCartToFile();
                             },
                             icon: const Icon(Icons.add, color: Colors.white),
                             iconSize: 15,

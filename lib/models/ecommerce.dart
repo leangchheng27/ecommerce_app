@@ -14,7 +14,7 @@ enum ProductCategory {
   const ProductCategory(this.displayName);
 }
 
-enum UICategory {
+enum CategoryType {
   all('All', const Color(0xFF2196F3)),
   drinks('Drinks', const Color(0xFF2196F3)),
   fastFood('Fast Food', const Color(0xFFF44336)),
@@ -23,7 +23,7 @@ enum UICategory {
   
   final String displayName;
   final Color color;
-  const UICategory(this.displayName, this.color);
+  const CategoryType(this.displayName, this.color);
 }
 
 
@@ -51,12 +51,15 @@ class Product {
 
 class Category {
   final String id;
-  final String name;
+  final CategoryType categoryType;
   final String iconUrl;
-  final Color color;
   final UnmodifiableListView<Product> products;  //With UnmodifiableListView, the list is truly immutable — preventing accidental/intentional data mutations
 
-  Category({required this.id, required this.name, required this.iconUrl, required this.color, required this.products});
+  Category({required this.id, required this.categoryType, required this.iconUrl, required this.products});
+  
+  // Derived properties - always in sync with CategoryType
+  String get name => categoryType.displayName;
+  Color get color => categoryType.color;
 }
 
 class CartItem {

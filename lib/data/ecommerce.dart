@@ -162,39 +162,34 @@ final List<Product> mockProducts = [
 late final List<Category> mockCategories = [
   Category(
     id: 'cat1',
-    name: UICategory.all.displayName,
+    categoryType: CategoryType.all,
     iconUrl: 'assets/category/fire.png',
-    color: UICategory.all.color,
     products: UnmodifiableListView(mockProducts),
   ),
   Category(
     id: 'cat2',
-    name: UICategory.drinks.displayName,
+    categoryType: CategoryType.drinks,
     iconUrl: 'assets/category/drink.png',
-    color: UICategory.drinks.color,
     products: UnmodifiableListView(mockProducts.where((p) => p.category == ProductCategory.drinks).toList()),
   ),
   Category(
     id: 'cat3',
-    name: UICategory.fastFood.displayName,
+    categoryType: CategoryType.fastFood,
     iconUrl: 'assets/category/fast_food.png',
-    color: UICategory.fastFood.color,
     products: UnmodifiableListView(
       [...mockProducts.where((p) => p.category == ProductCategory.burgers).toList(), ...mockProducts.where((p) => p.category == ProductCategory.pizzas).toList()]
     ),
   ),
   Category(
     id: 'cat4',
-    name: UICategory.desserts.displayName,
+    categoryType: CategoryType.desserts,
     iconUrl: 'assets/category/fire.png',
-    color: UICategory.desserts.color,
     products: UnmodifiableListView(mockProducts.where((p) => p.category == ProductCategory.desserts).toList()),
   ),
   Category(
     id: 'cat5',
-    name: UICategory.chineseFood.displayName,
+    categoryType: CategoryType.chineseFood,
     iconUrl: 'assets/category/drink.png',
-    color: UICategory.chineseFood.color,
     products: UnmodifiableListView(mockProducts.where((p) => p.category == ProductCategory.chinese).toList()),
   ),
 ];
@@ -258,3 +253,5 @@ final List<SpecialSet> specialSets = [
     rating: 4,
   ),
 ];
+
+
